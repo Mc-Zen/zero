@@ -289,10 +289,16 @@
   exponent + e
 }
 
-#let compute-eng-digits(num-info, unit-exponent: 1,clamp-to-valid-prefixes: false) = {
-  let exponent = calc.floor(compute-sci-digits(num-info) / 3 / unit-exponent) * 3 * unit-exponent
+#let compute-eng-digits(
+  num-info,
+  unit-exponent: 1,
+  prefix-exponent: 0,
+  clamp-to-valid-prefixes: false,
+) = {
+  let total = compute-sci-digits(num-info) + unit-exponent * prefix-exponent
+  let new-prefix-exponent = calc.floor(total / 3 / unit-exponent) * 3
   if clamp-to-valid-prefixes {
-    exponent = calc.clamp(exponent, -18, 18)
+    new-prefix-exponent = calc.clamp(new-prefix-exponent, -18, 18)
   }
-  exponent
+  (new-prefix-exponent - prefix-exponent) * unit-exponent
 }
