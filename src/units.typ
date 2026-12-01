@@ -2,7 +2,7 @@
 #import "state.typ": num-state, update-num-state
 #import "assertions.typ": assert-settable-args
 #import "parsing.typ": compute-eng-digits, parse-numeral
-#import "accessibility.typ": generate-unit-alt-description
+#import "accessibility.typ": extract-prefix-and-unit, generate-unit-alt-description
 #import "utility.typ"
 
 /// [internal function]
@@ -126,6 +126,50 @@
 }
 
 
+
+
+#let prefix-exponents = (
+  "a": -18, "f": -15, "p": -12, "n": -9, "µ": -6, "m": -3, "c": -2, "d": -1,
+  "da": 1, "h": 2, "k": 3, "M": 6, "G": 9, "T": 12, "P": 15, "E": 18,
+)
+#let eng-prefixes = (
+  "-18": "a", "-15": "f", "-12": "p", "-9": "n", "-6": "µ", "-3": "m", "0": "",
+  "3": "k", "6": "M", "9": "G", "12": "T", "15": "P", "18": "E",
+)
+#let unprefixable-units = (
+  "%", "‰", "°", "′", "″", "min", "h", "d", "au", "ha", "dB",
+)
+#let split-unit-prefix(unit) = {
+  if type(unit) not in (str, symbol) { return ("", unit) }
+  let name = str(unit)
+  // The SI base unit of mass already carries a prefix.
+  if name == "kg" { return ("k", "g") }
+
+  let parts = extract-prefix-and-unit(name)
+  if parts == none { return ("", name) }
+  let (prefix, base) = parts
+  if base in unprefixable-units { return none }
+  if prefix == none or base == "kg" { return ("", name) }
+  // Slice the original string to keep e.g. a lowercase liter. Both variants of
+  // mu have the same length.
+  (prefix, name.slice(prefix.len()))
+}
+#let apply-eng-prefix(info, unit, unit-exponent) = {
+  let parts = split-unit-prefix(unit)
+  if parts == none { return none }
+  let (prefix, base) = parts
+  let prefix-exponent = prefix-exponents.at(prefix, default: 0)
+
+  let exponent = compute-eng-digits(
+    info,
+    unit-exponent: unit-exponent,
+    prefix-exponent: prefix-exponent,
+    clamp-to-valid-prefixes: true,
+  )
+  let new-prefix-exponent = prefix-exponent + int(exponent / unit-exponent)
+  let new-prefix = eng-prefixes.at(str(new-prefix-exponent).replace("−", "-"))
+  (unit: new-prefix + base, exponent: exponent)
+}
 
 
 #let liter-impl = context {
@@ -331,40 +375,26 @@
       separator = none
     }
 
-    if num-state.unit.prefix == auto and num-state.exponent == "eng" and unit.numerator.len() > 0 {
-      let first-numerator-unit-exponent = unit.numerator.first().at(1)
-      if first-numerator-unit-exponent != "0.5" and not "." in first-numerator-unit-exponent {
-        let unit-exponent = int(first-numerator-unit-exponent)
-        let eng = compute-eng-digits(
-          info, 
-          clamp-to-valid-prefixes: true, 
-          unit-exponent: unit-exponent
-        )
-        num-state.prefixed-eng = eng
-        eng /= unit-exponent
-        
+    let (int-digits, frac-digits) = (info.int, info.frac)
 
-        if eng != 0 {
-          let prefixes = (
-            "3": "k",
-            "6": "M",
-            "9": "G",
-            "12": "T",
-            "15": "P",
-            "18": "E",
-            "−3": "m",
-            "−6": "µ",
-            "−9": "n",
-            "−12": "p",
-            "−15": "f",
-            "−18": "a",
+    let is-zero = (info.int + info.frac).trim("0") == ""
+    if num-state.unit.prefix == auto and num-state.exponent == "eng" and unit.numerator.len() > 0 and not is-zero {
+      let (first-unit, first-unit-exponent) = unit.numerator.first()
+      if first-unit-exponent != "0.5" and not "." in first-unit-exponent {
+        let eng = apply-eng-prefix(info, first-unit, int(first-unit-exponent))
+        if eng != none {
+          num-state.prefixed-eng = eng.exponent
+          unit.numerator.first().first() = eng.unit
+
+          let e = if info.e == none { 0 } else { int(info.e) }
+          (int-digits, frac-digits) = utility.shift-decimal-left(
+            int-digits, frac-digits, digits: eng.exponent - e
           )
-
-          let prefix = prefixes.at(str(eng))
-          unit.numerator.first().first() = prefix + unit.numerator.first().first()
+          if num-state.trim-zeros {
+            frac-digits = frac-digits.trim("0", at: end)
+          }
         }
       }
-
     }
     let breakable = utility.process-breakable(num-state.breakable)
 
@@ -381,10 +411,11 @@
         math: num-state.math,
         use-sqrt: num-state.unit.use-sqrt,
         alt: alt,
-        value: if info.frac == "" {
-          int(info.int)
+        // Very large integers don't fit into an int.
+        value: if frac-digits == "" and int-digits.len() < 19 {
+          int(int-digits)
         } else {
-          float(info.int + "." + info.frac)
+          float(int-digits + "." + frac-digits)
         },
       )
     }
