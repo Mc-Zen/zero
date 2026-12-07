@@ -88,6 +88,22 @@
 
 /// Same as @to-normalized-numeral but for table cell contents.
 #let to-normalized-numeral-table(number) = {
+  let (prefix, body, suffix) = (none, number, none)
+  if type(number) == content and number.has("children") {
+    let children = number.children
+    if children.len() > 1 and children.first().func() == nonum {
+      prefix = children.remove(0).body
+    }
+    if children.len() > 1 and children.last().func() == nonum {
+      suffix = children.pop().body
+    }
+    if children.len() == 1 { body = children.first() }
+  }
+  let metadata = utility.retrieve-metadata(body)
+  if metadata != none {
+    return (metadata, prefix, suffix)
+  }
+
   let result = if type(number) == str {
     number
   } else if type(number) in (int, float) {
@@ -289,10 +305,16 @@
   exponent + e
 }
 
-#let compute-eng-digits(num-info, unit-exponent: 1,clamp-to-valid-prefixes: false) = {
-  let exponent = calc.floor(compute-sci-digits(num-info) / 3 / unit-exponent) * 3 * unit-exponent
+#let compute-eng-digits(
+  num-info,
+  unit-exponent: 1,
+  prefix-exponent: 0,
+  clamp-to-valid-prefixes: false,
+) = {
+  let total = compute-sci-digits(num-info) + unit-exponent * prefix-exponent
+  let new-prefix-exponent = calc.floor(total / 3 / unit-exponent) * 3
   if clamp-to-valid-prefixes {
-    exponent = calc.clamp(exponent, -18, 18)
+    new-prefix-exponent = calc.clamp(new-prefix-exponent, -18, 18)
   }
-  exponent
+  (new-prefix-exponent - prefix-exponent) * unit-exponent
 }

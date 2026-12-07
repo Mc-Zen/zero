@@ -903,22 +903,21 @@
   if type(unit-component) not in (symbol, str) {
     return none
   }
-  unit-component = str(unit-component)
+  unit-component = str(unit-component).replace("\u{3bc}", "\u{b5}")
+
+  let normalize-liter(unit) = if unit == "l" { "L" } else { unit }
 
   if unit-component in units.en or unit-component.len() == 1 {
-    if unit-component == "l" {
-      unit-component = "L"
-    }
-    return (none, unit-component)
+    return (none, normalize-liter(unit-component))
   }
   let clusters = unit-component.clusters()
-  let prefix = clusters.at(0)
-  let unit = clusters.slice(1).join()
-  if unit == "l" {
-    unit = "L"
-  }
-  if prefix in prefixes.en and unit in units.en {
-    return (prefix, unit)
+  for length in (2, 1) {
+    if clusters.len() <= length { continue }
+    let prefix = clusters.slice(0, length).join()
+    let unit = normalize-liter(clusters.slice(length).join())
+    if prefix in prefixes.en and unit in units.en {
+      return (prefix, unit)
+    }
   }
   none
 }
