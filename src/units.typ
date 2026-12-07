@@ -355,6 +355,8 @@
   alt: auto,
   align: none,
   state: auto,
+  prefix: none,
+  suffix: none,
   ..args,
 ) = {
   let info = process-input(value)
@@ -406,6 +408,7 @@
         state: num-state,
         force-parentheses-around-uncertainty: true,
         align: align,
+        prefix: prefix,
       )
       sym.wj
       separator
@@ -425,6 +428,7 @@
           float(int-digits + "." + frac-digits)
         },
       )
+      suffix
     }
 
     result
