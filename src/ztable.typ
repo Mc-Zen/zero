@@ -41,6 +41,8 @@
           data.unit,
           state: state,
           align: align,
+          prefix: prefix,
+          suffix: suffix,
           ..args,
         )
       } else {
