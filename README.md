@@ -293,7 +293,7 @@ In scientific publication, presenting many numbers in a readable fashion can be 
   </picture>
 </p>
 
-Arguments to `format-table` are `none`, `auto`, or dictionaries (see [below](#advanced-table-options)) that turn on or off number alignment for individual columns. In the example above, we activate number alignment for the second and third column. 
+Arguments to `format-table` are `none`, `auto`, or dictionaries (see [below](#advanced-table-options)) that turn on or off number alignment for individual columns. In the example above, we activate number alignment for the second and third column. The column format applies to num and qty calls as well, with their original arguments being preserved.
 
 Be careful to scope the show-rule with curly `{}` or square `[]` brackets to avoid applying the rule twice when changing format for the next table. You can use this in your figures in the following way:
 ```typ
