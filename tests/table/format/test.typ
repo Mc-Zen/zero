@@ -38,6 +38,8 @@
   format: (auto, (decimal-separator: ",", exponent: (fixed: 2))),
   "2.3", "3422",
   "10", "101",
+  zero.num[2.3], zero.num[3422],
+  zero.zi.m[10], zero.zi.m[101],
 )
 
 
@@ -68,7 +70,7 @@
   #zero.ztable(
     format: ((math: false),),
     columns: 1,
-    [12.3], [2.211]
+    [12.3], [2.211], zero.num[1.5], zero.zi.m[0.25]
   )
 ]
 
