@@ -309,6 +309,8 @@
   value,
   unit,
   alt: auto,
+  align: none,
+  state: auto,
   ..args,
 ) = {
   let info = process-input(value)
@@ -317,7 +319,7 @@
     let unit = unit
 
     let num-state = update-num-state(
-      num-state.get(),
+      if state == auto { num-state.get() } else { state },
       (unit: args.named()) + args.named(),
     )
 
@@ -369,7 +371,12 @@
     let breakable = utility.process-breakable(num-state.breakable)
 
     let result = {
-      num(value, state: num-state, force-parentheses-around-uncertainty: true)
+      num(
+        value,
+        state: num-state,
+        force-parentheses-around-uncertainty: true,
+        align: align,
+      )
       sym.wj
       separator
       if not breakable.unit { sym.wj }
