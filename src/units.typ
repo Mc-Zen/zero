@@ -402,14 +402,7 @@
     }
     let breakable = utility.process-breakable(num-state.breakable)
 
-    let result = {
-      num(
-        value,
-        state: num-state,
-        force-parentheses-around-uncertainty: true,
-        align: align,
-        prefix: prefix,
-      )
+    let unit-content = {
       sym.wj
       separator
       if not breakable.unit { sym.wj }
@@ -431,7 +424,22 @@
       suffix
     }
 
-    result
+    let (align, unit-width) = (align, auto)
+    if align != none and align.col-widths != auto {
+      unit-width = align.col-widths.last()
+      align.col-widths.last() = 0pt
+    }
+    num(
+      value,
+      state: num-state,
+      force-parentheses-around-uncertainty: true,
+      align: align,
+      prefix: prefix,
+    )
+    if align == none { unit-content } else {
+      box(width: unit-width, std.align(right, unit-content))
+      [#metadata((align.col, 0pt, 0pt, 0pt, 0pt, measure(unit-content).width))<__pillar-num__>]
+    }
   }
 }
 

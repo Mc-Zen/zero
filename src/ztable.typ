@@ -110,7 +110,7 @@
     let col-widths = (none,) * format.len()
     for col in aligned-columns {
       let filtered-cells = number-infos.filter(x => x.at(0) == col)
-      col-widths.at(col) = range(1, 5).map(i => calc.max(
+      col-widths.at(col) = range(1, 6).map(i => calc.max(
         0pt,
         ..filtered-cells.map(x => x.at(i)),
       ))
