@@ -1,8 +1,7 @@
-#import "num.typ": num, to-normalized-numeral-table
+#import "num.typ": num
 #import "state.typ": num-state
-#import "parsing.typ": nonum
-
-// #let ptable-counter = counter("__pillar-table__")
+#import "units.typ": qty, unit
+#import "parsing.typ": nonum, to-normalized-numeral-table
 
 #let is-normal-cell(cell, format, default: none) = {
   (
@@ -14,7 +13,7 @@
   )
 }
 
-#let call-num(
+#let reconstruct-zero-cell(
   cell,
   format,
   col-widths: auto,
@@ -24,24 +23,53 @@
   if cell.body.func() == nonum {
     return cell.body.body
   }
-  
-  let (numeral, prefix, suffix) = to-normalized-numeral-table(cell.body)
+  let align = (col-widths: col-widths, col: cell.x)
+
+  let (data, prefix, suffix) = to-normalized-numeral-table(cell.body)
   let cell-fmt = format.at(cell.x, default: default)
-  let args = if type(cell-fmt) == dictionary { cell-fmt } else { () }
+  let args = if type(cell-fmt) == dictionary {
+    cell-fmt
+  } else { (:) }
 
-  num(
-    numeral,
-    prefix: prefix,
-    suffix: suffix,
-    state: state,
-    align: (col-widths: col-widths, col: cell.x),
-    ..args,
-  )
+  if type(data) == dictionary {
+    args += data.args.named()
+    let info = data.at("info", default: data.at("raw", default: none))
+    if data.at("unit", default: none) != none {
+      if info != none {
+        return qty(
+          info,
+          data.unit,
+          state: state,
+          align: align,
+          ..args,
+        )
+      } else {
+        return unit(
+          data.unit,
+          ..args,
+        )
+      }
+    } else {
+      return num(
+        data.at("info", default: data.at("raw")),
+        prefix: prefix,
+        suffix: suffix,
+        state: state,
+        align: align,
+        ..args,
+      )
+    }
+  } else {
+    return num(
+      data,
+      prefix: prefix,
+      suffix: suffix,
+      state: state,
+      align: align,
+      ..args,
+    )
+  }
 }
-
-
-
-
 
 #let show-ztable(it, format: none) = {
   if format == none or it.children.len() == 0 { return it }
@@ -51,7 +79,6 @@
     message: "The parameter `format` requires an array argument, got "
       + repr(format),
   )
-
 
   let table = context {
     let state = num-state.get()
@@ -64,16 +91,12 @@
       selector(<__pillar-num__>).after(here()).before(table-end),
     ).map(x => x.value)
 
-
-    // let debug-info = (counter: ptable-counter.get(), d: number-infos)
-
-
     if number-infos.len() == 0 {
       // first layout pass
       return {
         show table.cell: it => {
           if is-normal-cell(it, format) { it } else {
-            call-num(it, format, state: state)
+            reconstruct-zero-cell(it, format, state: state)
           }
         }
         it
@@ -94,7 +117,7 @@
     show table.cell: it => {
       if is-normal-cell(it, format) { it } else {
         table.cell(
-          call-num(it, format, col-widths: col-widths.at(it.x), state: state),
+          reconstruct-zero-cell(it, format, col-widths: col-widths.at(it.x), state: state),
           align: it.align,
           x: it.x,
           y: it.y,
@@ -111,7 +134,6 @@
 #let ztable(..children, format: none) = {
   show-ztable(table(..children), format: format)
 }
-
 
 #let format-table(..format) = {
   show-ztable.with(format: format.pos())

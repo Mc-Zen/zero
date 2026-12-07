@@ -88,6 +88,11 @@
 
 /// Same as @to-normalized-numeral but for table cell contents.
 #let to-normalized-numeral-table(number) = {
+  let metadata = utility.retrieve-metadata(number)
+  if metadata != none {
+    return (metadata, none, none)
+  }
+
   let result = if type(number) == str {
     number
   } else if type(number) in (int, float) {
