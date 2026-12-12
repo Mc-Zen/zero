@@ -6,8 +6,7 @@
 #let is-normal-cell(cell, format, default: none) = {
   (
     (
-      format.at(cell.x, default: default) == none
-        or to-normalized-numeral-table(cell.body) == none
+      format.at(cell.x, default: default) == none or to-normalized-numeral-table(cell.body) == none
     )
       and cell.body.func() != nonum
   )
@@ -32,6 +31,7 @@
   } else { (:) }
 
   if type(data) == dictionary {
+    if data.at("round", default: none) != none { args.round = data.round }
     args += data.args.named()
     let info = data.at("info", default: data.at("raw", default: none))
     if data.at("unit", default: none) != none {
@@ -52,8 +52,11 @@
         )
       }
     } else {
+      if data.at("info", default: none) == none {
+        data
+      }
       return num(
-        data.at("info", default: data.at("raw")),
+        data.at("info", default: data.at("raw", default: none)),
         prefix: prefix,
         suffix: suffix,
         state: state,
@@ -78,16 +81,13 @@
   assert.eq(
     type(format),
     array,
-    message: "The parameter `format` requires an array argument, got "
-      + repr(format),
+    message: "The parameter `format` requires an array argument, got " + repr(format),
   )
 
   let table = context {
     let state = num-state.get()
 
-    let table-end = query(selector(<__pillar-table__>).after(here()))
-      .first()
-      .location()
+    let table-end = query(selector(<__pillar-table__>).after(here())).first().location()
 
     let number-infos = query(
       selector(<__pillar-num__>).after(here()).before(table-end),
