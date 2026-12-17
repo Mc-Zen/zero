@@ -25,21 +25,6 @@
 
 #pagebreak()
 
-// Engineering notation re-prefixes the units
-#[
-  #set-num(exponent: "eng")
-  #ztable(
-    columns: 1,
-    format: (auto,),
-    zi.kg[2.282e-3],
-    zi.kg[12e3],
-    zi.m-s[2e-3],
-  )
-]
-#set-num(exponent: auto)
-
-#pagebreak()
-
 // Format rule and unformatted columns
 #[
   #show table: format-table(none, auto)
