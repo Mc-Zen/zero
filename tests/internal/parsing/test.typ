@@ -102,3 +102,34 @@
   parse-normalized-compound-numeral("2.3(2.9)"),
   (sign: "+", int: "2", frac: "3", pm: ("0", "29"), e: none),
 )
+
+
+// Table cells
+#assert.eq(to-normalized-numeral-table("2,5"), ("2.5", none, none))
+#assert.eq(to-normalized-numeral-table(12), ("12", none, none))
+#assert.eq(
+  to-normalized-numeral-table[#highlight[€]−12#highlight[\*]],
+  ("-12", [€], [\*]),
+)
+#assert.eq(to-normalized-numeral-table[Angle], none)
+
+// Numbers and quantities return their metadata
+#import "/src/zero.typ": num, zi, nonum
+#let (data, prefix, suffix) = to-normalized-numeral-table(num(digits: 2)[1.5])
+#assert.eq((data.raw, data.args.named(), prefix, suffix), ([1.5], (digits: 2), none, none))
+#assert("unit" not in data)
+
+#let (data, prefix, suffix) = to-normalized-numeral-table(zi.m-s[3e4])
+#assert.eq(data.raw, [3e4])
+#assert.eq(data.unit, (numerator: (("m", "1"),), denominator: (("s", "1"),)))
+
+// Prefix and suffix around numbers and quantities
+#let (data, prefix, suffix) = to-normalized-numeral-table[#nonum[€]#num[1.5]#nonum[\*]]
+#assert.eq((data.raw, prefix, suffix), ([1.5], [€], [\*]))
+#let (data, prefix, suffix) = to-normalized-numeral-table[#zi.m[2]#nonum[\*]]
+#assert.eq((data.raw, prefix, suffix), ([2], none, [\*]))
+
+// A unit without a value has no `raw`
+#let (data, ..) = to-normalized-numeral-table(zi.m())
+#assert.eq(data.unit, (numerator: (("m", "1"),), denominator: ()))
+#assert("raw" not in data)

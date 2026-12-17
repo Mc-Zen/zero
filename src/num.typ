@@ -211,12 +211,14 @@
         components.at(3) += it.suffix
       }
     }
+    // Empty component, stretched to the width of the units in the column (see `qty`).
+    components.push(none)
     let widths = components.map(x => if x == none { 0pt } else {
       measure(x).width
     })
 
     if col-widths != auto {
-      for i in range(4) {
+      for i in range(components.len()) {
         let alignment = if i == 0 { right } else { left }
         let content = align(alignment, components.at(i))
         components.at(i) = box(width: col-widths.at(i), content)

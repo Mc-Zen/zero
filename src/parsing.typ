@@ -88,6 +88,22 @@
 
 /// Same as @to-normalized-numeral but for table cell contents.
 #let to-normalized-numeral-table(number) = {
+  let (prefix, body, suffix) = (none, number, none)
+  if type(number) == content and number.has("children") {
+    let children = number.children
+    if children.len() > 1 and children.first().func() == nonum {
+      prefix = children.remove(0).body
+    }
+    if children.len() > 1 and children.last().func() == nonum {
+      suffix = children.pop().body
+    }
+    if children.len() == 1 { body = children.first() }
+  }
+  let metadata = utility.retrieve-metadata(body)
+  if metadata != none {
+    return (metadata, prefix, suffix)
+  }
+
   let result = if type(number) == str {
     number
   } else if type(number) in (int, float) {
