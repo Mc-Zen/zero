@@ -903,6 +903,7 @@
   if type(unit-component) not in (symbol, str) {
     return none
   }
+  // corrects sym.mu/sym.micro mixup
   unit-component = str(unit-component).replace("\u{3bc}", "\u{b5}")
 
   let normalize-liter(unit) = if unit == "l" { "L" } else { unit }
@@ -911,13 +912,13 @@
     return (none, normalize-liter(unit-component))
   }
   let clusters = unit-component.clusters()
-  for length in (2, 1) {
-    if clusters.len() <= length { continue }
-    let prefix = clusters.slice(0, length).join()
-    let unit = normalize-liter(clusters.slice(length).join())
-    if prefix in prefixes.en and unit in units.en {
-      return (prefix, unit)
-    }
+  let prefix = if unit-component.starts-with("da") { "da" } else { clusters.at(0) }
+  let unit = unit-component.slice(prefix.len())
+  if unit == "l" {
+    unit = "L"
+  }
+  if prefix in prefixes.en and unit in units.en {
+    return (prefix, unit)
   }
   none
 }

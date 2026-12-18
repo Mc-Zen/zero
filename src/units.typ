@@ -386,6 +386,7 @@
           num-state.prefixed-eng = eng.exponent
           unit.numerator.first().first() = eng.unit
 
+          // this fixes unit singular/plural in accessibility.
           let e = if info.e == none { 0 } else { int(info.e) }
           (int-digits, frac-digits) = utility.shift-decimal-left(
             int-digits, frac-digits, digits: eng.exponent - e
