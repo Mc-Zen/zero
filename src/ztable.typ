@@ -91,6 +91,9 @@
       ))
     }
 
+    // why does this recursive show rule work?
+    // It's because the function is-normal-cell checks whether the cell body is only made up of text nodes.
+    // After this show rule runs once, the cell body is contextual and the show rule breaks out of recursion. 
     show table.cell: it => {
       if is-normal-cell(it, format) { it } else {
         table.cell(
