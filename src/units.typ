@@ -182,14 +182,17 @@
         negative: exp-multiplier == -1,
       )
     })
+
+  
   if cancel != none {
-    let cancel-function = if math { std.math.cancel }else { strike }
+    let cancel-function = if math { std.math.cancel } else { strike }
       
     for i in cancel {
       if i < 0 or i >= units.len() { continue }
       units.at(i) = cancel-function(units.at(i))
     }
   }
+  
   let folded-units = units.join(unit-separator)
   if math {
     std.math.upright(folded-units)
@@ -230,7 +233,9 @@
   /// -> float
   value: 1,
 
-  ///
+  /// Indices of unit components to to display cancelled out, counting first 
+  /// in the numerator and then in the denominator.
+  /// -> none | array
   cancel: none,
 
   /// Unprocessed arguments.
@@ -252,17 +257,26 @@
     use-sqrt: use-sqrt,
   )
 
-  let numerator-content = fold-units(..numerator, 1, cancel: cancel)
+  let cancel-numerator = none
+  let cancel-denominator = none
+  if cancel != none {
+    cancel-numerator = cancel.filter(i => i < numerator.len())
+    cancel-denominator = cancel
+      .filter(i => i >= numerator.len())
+      .map(i => i - numerator.len())
+  }
+  
+  let numerator-content = fold-units(..numerator, 1, cancel: cancel-numerator)
   if denominator.len() == 0 {
     return if math { equation($#numerator-content$) } else { numerator-content }
   }
 
-  if cancel != none {
-    cancel = cancel.map(i => i - numerator.len())
-  }
-
   let denom-exp-multiplier = if fraction == "power" { -1 } else { 1 }
-  let denominator-content = fold-units(..denominator, denom-exp-multiplier, cancel: cancel)
+  let denominator-content = fold-units(
+    ..denominator, 
+    denom-exp-multiplier, 
+    cancel: cancel-denominator
+  )
 
   if fraction == "power" {
     // Numerator could be empty!
