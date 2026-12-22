@@ -1,9 +1,9 @@
 #import "units.typ"
 
-#let declare(alt: auto, cancel: none, ..unit) = {
+#let declare(alt: auto, ..unit) = {
   assert(unit.named().len() == 0, )
 
-  (..value) => if value.pos().len() == 0 { 
+  (..value, cancel: none) => if value.pos().len() == 0 { 
     units.unit(units.parse-unit(..unit.pos()), ..value, alt: alt, cancel: cancel)
   } else { 
     units.qty(..value, units.parse-unit(..unit.pos()), alt: alt, cancel: cancel)
