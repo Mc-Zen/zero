@@ -167,6 +167,7 @@
   math: true,
   unit-separator: sym.space.nobreak.narrow,
   use-sqrt: true,
+  cancel: none
 ) = {
   let units = units
     .pos()
@@ -181,7 +182,14 @@
         negative: exp-multiplier == -1,
       )
     })
-
+  if cancel != none {
+    let cancel-function = if math { std.math.cancel }else { strike }
+      
+    for i in cancel {
+      if i < 0 or i >= units.len() { continue }
+      units.at(i) = cancel-function(units.at(i))
+    }
+  }
   let folded-units = units.join(unit-separator)
   if math {
     std.math.upright(folded-units)
@@ -222,6 +230,9 @@
   /// -> float
   value: 1,
 
+  ///
+  cancel: none,
+
   /// Unprocessed arguments.
   ..args,
 ) = {
@@ -241,13 +252,17 @@
     use-sqrt: use-sqrt,
   )
 
-  let numerator-content = fold-units(..numerator, 1)
+  let numerator-content = fold-units(..numerator, 1, cancel: cancel)
   if denominator.len() == 0 {
     return if math { equation($#numerator-content$) } else { numerator-content }
   }
 
+  if cancel != none {
+    cancel = cancel.map(i => i - numerator.len())
+  }
+
   let denom-exp-multiplier = if fraction == "power" { -1 } else { 1 }
-  let denominator-content = fold-units(..denominator, denom-exp-multiplier)
+  let denominator-content = fold-units(..denominator, denom-exp-multiplier, cancel: cancel)
 
   if fraction == "power" {
     // Numerator could be empty!
@@ -279,6 +294,7 @@
 #let unit(
   unit,
   alt: auto,
+  cancel: none,
   ..args,
 ) = {
   utility.create-unit-metadata(unit, alt: alt, ..args)
@@ -296,6 +312,7 @@
         ..num-state.unit,
         math: num-state.math,
         alt: alt,
+        cancel: cancel
       )
     )
     result
@@ -309,6 +326,7 @@
   value,
   unit,
   alt: auto,
+  cancel: none,
   ..args,
 ) = {
   let info = process-input(value)
@@ -386,6 +404,7 @@
         } else {
           float(info.int + "." + info.frac)
         },
+        cancel: cancel
       )
     }
 
