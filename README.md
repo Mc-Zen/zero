@@ -369,6 +369,13 @@ Zero not only aligns numbers at the decimal point but also at the uncertainty an
 
 ## Units and Quantities
 
+This section covers:
+
+- [Formatting quantities with `quan`](#1-the-quan-function)
+- [Using and declaring predefined units](#2-predefined-units)
+- [Configuring unit formatting](#configuring-units)
+- [Canceling unit components](#canceling-unit-components)
+
 Numbers are frequently displayed together with a (physical) unit forming a so-called _quantity_. Zero has built-in support for formatting quantities through two different philosophies.
 <!-- the `zi` module.  -->
 
