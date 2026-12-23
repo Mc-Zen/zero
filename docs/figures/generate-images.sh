@@ -24,3 +24,6 @@ typst c docs/figures/unit-notation.typ docs/figures/unit-notation-dark.svg --roo
 
 typst c docs/figures/unit-demo.typ --format svg --root .
 typst c docs/figures/unit-demo.typ docs/figures/unit-demo-dark.svg --root . --input dark=true
+
+typst c docs/figures/cancel.typ --format svg --root .
+typst c docs/figures/cancel.typ docs/figures/cancel-dark.svg --root . --input dark=true
