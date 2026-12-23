@@ -6,9 +6,9 @@
 
 #kg(5) \
 #kg(5, alt: "caller alt") \
-#kg() \
+#zi.m(5) \
+#m() \
 #kg(alt: "caller unit alt") \
-#zi.m(5)
 
 #context {
   let qty-alts = query(selector(metadata).and(<zero-qty>)).map(q => q.value.args.named().alt)
