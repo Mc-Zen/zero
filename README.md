@@ -489,6 +489,13 @@ An integer in `cancel` cancels the entire component. To cancel only some instanc
 #quan(cancel: (1, 0, 4, (2, 2)), "2kg s m^2/m/s")
 #quan(cancel: ((0, 1), (1, 1)), "0.1m^3/s^2")
 ```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="https://github.com/user-attachments/assets/d9367088-2207-4cb6-a43e-9bd030d808c7">
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/0b5e6d9c-e037-4946-a051-17018c56e21f">
+    <img alt="Declaring new units" src="https://github.com/user-attachments/assets/d9367088-2207-4cb6-a43e-9bd030d808c7">
+  </picture>
+</p>
 
 
 
