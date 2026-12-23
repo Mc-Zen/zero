@@ -197,6 +197,9 @@
           message: "Cannot cancel "+str(count) + " instances of unit component "+repr(unit)+"^"+str(exponent-value)
         )
         let new-exponent = exponent-value - count
+        if new-exponent == 1 {
+          new-exponent = none
+        }
         exponent = [#cancel-function(exponent)#new-exponent]
         units.at(i) = (unit, exponent)
       }
@@ -261,7 +264,7 @@
   /// -> float
   value: 1,
 
-  /// Indices of unit components to to display cancelled out, counting first 
+  /// Indices of unit components to to display canceled out, counting first 
   /// in the numerator and then in the denominator.
   /// -> none | array
   cancel: none,
