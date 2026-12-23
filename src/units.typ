@@ -167,10 +167,43 @@
   math: true,
   unit-separator: sym.space.nobreak.narrow,
   use-sqrt: true,
+  /// Which units to cancel. This should be none or an array of pairs
+  /// `(index: int, count: auto | int)` where index specifies the index
+  /// of a unit component and count specifies how many instances of the 
+  /// component to cancel, e.g., we can cancel up to three instances of
+  /// m^3 (when the exponent is 3). When the count is auto, the entire
+  /// unit component is canceled.
+  /// -> none | array
   cancel: none
 ) = {
+  units = units.pos()
+
+  let cancel-function = if math { std.math.cancel } else { strike }
+  let indices-to-cancel-completely = ()
+
+  if cancel != none {
+    for (i, count) in cancel {
+      assert(
+        i >= 0 and i < units.len(),
+        message: "Index to cancel out of bounds."
+      )
+      let (unit, exponent) = units.at(i)
+      let exponent-value = int(exponent)
+      if count == auto or count == exponent-value {
+        indices-to-cancel-completely.push(i)
+      } else {
+        assert(
+          count <= exponent-value,
+          message: "Cannot cancel "+str(count) + " instances of unit component "+repr(unit)+"^"+str(exponent-value)
+        )
+        let new-exponent = exponent-value - count
+        exponent = [#cancel-function(exponent)#new-exponent]
+        units.at(i) = (unit, exponent)
+      }
+    }
+  }
+
   let units = units
-    .pos()
     .map(((unit, exponent)) => {
       if use-sqrt and exponent == "0.5" and exp-multiplier == 1 and math {
         return std.math.sqrt(unit)
@@ -184,13 +217,8 @@
     })
 
   
-  if cancel != none {
-    let cancel-function = if math { std.math.cancel } else { strike }
-      
-    for i in cancel {
-      if i < 0 or i >= units.len() { continue }
-      units.at(i) = cancel-function(units.at(i))
-    }
+  for i in indices-to-cancel-completely {
+    units.at(i) = cancel-function(units.at(i))
   }
   
   let folded-units = units.join(unit-separator)
@@ -260,10 +288,14 @@
   let cancel-numerator = none
   let cancel-denominator = none
   if cancel != none {
-    cancel-numerator = cancel.filter(i => i < numerator.len())
+    cancel = cancel.map(instruction => {
+      if type(instruction) == int { (instruction, auto) }
+      else { instruction }
+    })
+    cancel-numerator = cancel.filter(i => i.first() < numerator.len())
     cancel-denominator = cancel
-      .filter(i => i >= numerator.len())
-      .map(i => i - numerator.len())
+      .filter(i => i.first() >= numerator.len())
+      .map(i => (i.at(0) - numerator.len(), i.at(1)))
   }
   
   let numerator-content = fold-units(..numerator, 1, cancel: cancel-numerator)
