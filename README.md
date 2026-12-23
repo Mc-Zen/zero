@@ -457,12 +457,32 @@ Note that the configuration made through `set-num` also affects the numeral of a
 For supported languages, an automatic alt description is generated for accessibility. A manual description can be specified per unit/quantity through the `alt` parameter, e.g., `zi.m(alt: "meter")`. This is especially necessary for custom units that are not part of the SI system or recommended to be used in compliance with the SI system, e.g., `(zi.declare("yard", alt: "yard"))`.
 
 
-### Lower and upper case liter
+### Lower and Uppercase Liter
 
 By default, the symbol for liter is an uppercase L. In order to display a lowercase l, use the unit option `lowercase-liter`.
 ```typ
 #set-unit(lowercase-liter: true)
 ```
+
+### Canceling Unit Components
+
+Pass `cancel` to a unit or quantity to mark unit components as canceled. This only changes how the unit is displayed.
+
+```typ
+#quan(cancel: (0,))[4m/s]
+```
+
+Cancellation indices are zero-based: components in the numerator come first, followed by components in the denominator. In `"kg s m^2/m/s"`, for example, `kg` is index 0, `s` is 1, `m^2` is 2, the denominator `m` is 3, and the denominator `s` is 4.
+
+An integer in `cancel` cancels the entire component. To cancel only some instances of a powered component, pass an `(index, count)` pair. A partial cancellation strikes through the canceled part of the exponent and leaves the remaining power visible:
+
+```typ
+#set-unit(fraction:"fraction")
+
+#quan(cancel: (1, 0, 4, (2, 2)), "2kg s m^2/m/s")
+#quan(cancel: ((0, 1), (1, 1)), "0.1m^3/s^2")
+```
+
 
 
 ---
