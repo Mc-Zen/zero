@@ -911,17 +911,17 @@
   if type(unit-component) not in (symbol, str) {
     return none
   }
-  unit-component = str(unit-component)
+  // corrects sym.mu/sym.micro mixup
+  unit-component = str(unit-component).replace("\u{3bc}", "\u{b5}")
+
+  let normalize-liter(unit) = if unit == "l" { "L" } else { unit }
 
   if unit-component in units.en or unit-component.len() == 1 {
-    if unit-component == "l" {
-      unit-component = "L"
-    }
-    return (none, unit-component)
+    return (none, normalize-liter(unit-component))
   }
   let clusters = unit-component.clusters()
-  let prefix = clusters.at(0)
-  let unit = clusters.slice(1).join()
+  let prefix = if unit-component.starts-with("da") { "da" } else { clusters.at(0) }
+  let unit = unit-component.slice(prefix.len())
   if unit == "l" {
     unit = "L"
   }
