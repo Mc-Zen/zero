@@ -211,9 +211,46 @@
   math: true,
   unit-separator: sym.space.nobreak.narrow,
   use-sqrt: true,
+  /// Which units to cancel. This should be none or an array of pairs
+  /// `(index: int, count: auto | int)` where index specifies the index
+  /// of a unit component and count specifies how many instances of the 
+  /// component to cancel, e.g., we can cancel up to three instances of
+  /// m^3 (when the exponent is 3). When the count is auto, the entire
+  /// unit component is canceled.
+  /// -> none | array
+  cancel: none
 ) = {
+  units = units.pos()
+
+  let cancel-function = if math { std.math.cancel } else { strike }
+  let indices-to-cancel-completely = ()
+
+  if cancel != none {
+    for (i, count) in cancel {
+      assert(
+        i >= 0 and i < units.len(),
+        message: "Index to cancel out of bounds."
+      )
+      let (unit, exponent) = units.at(i)
+      let exponent-value = int(exponent)
+      if count == auto or count == exponent-value {
+        indices-to-cancel-completely.push(i)
+      } else {
+        assert(
+          count <= exponent-value,
+          message: "Cannot cancel "+str(count) + " instances of unit component "+repr(unit)+"^"+str(exponent-value)
+        )
+        let new-exponent = exponent-value - count
+        if new-exponent == 1 {
+          new-exponent = none
+        }
+        exponent = [#cancel-function(exponent)#new-exponent]
+        units.at(i) = (unit, exponent)
+      }
+    }
+  }
+
   let units = units
-    .pos()
     .map(((unit, exponent)) => {
       if use-sqrt and exponent == "0.5" and exp-multiplier == 1 and math {
         return std.math.sqrt(unit)
@@ -226,6 +263,11 @@
       )
     })
 
+  
+  for i in indices-to-cancel-completely {
+    units.at(i) = cancel-function(units.at(i))
+  }
+  
   let folded-units = units.join(unit-separator)
   if math {
     std.math.upright(folded-units)
@@ -266,6 +308,11 @@
   /// -> float
   value: 1,
 
+  /// Indices of unit components to to display canceled out, counting first 
+  /// in the numerator and then in the denominator.
+  /// -> none | array
+  cancel: none,
+
   /// Unprocessed arguments.
   ..args,
 ) = {
@@ -285,13 +332,30 @@
     use-sqrt: use-sqrt,
   )
 
-  let numerator-content = fold-units(..numerator, 1)
+  let cancel-numerator = none
+  let cancel-denominator = none
+  if cancel != none {
+    cancel = cancel.map(instruction => {
+      if type(instruction) == int { (instruction, auto) }
+      else { instruction }
+    })
+    cancel-numerator = cancel.filter(i => i.first() < numerator.len())
+    cancel-denominator = cancel
+      .filter(i => i.first() >= numerator.len())
+      .map(i => (i.at(0) - numerator.len(), i.at(1)))
+  }
+  
+  let numerator-content = fold-units(..numerator, 1, cancel: cancel-numerator)
   if denominator.len() == 0 {
     return if math { equation($#numerator-content$) } else { numerator-content }
   }
 
   let denom-exp-multiplier = if fraction == "power" { -1 } else { 1 }
-  let denominator-content = fold-units(..denominator, denom-exp-multiplier)
+  let denominator-content = fold-units(
+    ..denominator, 
+    denom-exp-multiplier, 
+    cancel: cancel-denominator
+  )
 
   if fraction == "power" {
     // Numerator could be empty!
@@ -323,6 +387,7 @@
 #let unit(
   unit,
   alt: auto,
+  cancel: none,
   ..args,
 ) = {
   utility.create-unit-metadata(unit, alt: alt, ..args)
@@ -340,6 +405,7 @@
         ..num-state.unit,
         math: num-state.math,
         alt: alt,
+        cancel: cancel
       )
     )
     result
@@ -353,6 +419,7 @@
   value,
   unit,
   alt: auto,
+  cancel: none,
   ..args,
 ) = {
   let info = process-input(value)
@@ -418,6 +485,7 @@
         } else {
           float(int-digits + "." + frac-digits)
         },
+        cancel: cancel
       )
     }
 

@@ -369,6 +369,13 @@ Zero not only aligns numbers at the decimal point but also at the uncertainty an
 
 ## Units and Quantities
 
+This section covers:
+
+- [Formatting quantities with `quan`](#1-the-quan-function)
+- [Using and declaring predefined units](#2-predefined-units)
+- [Configuring unit formatting](#configuring-units)
+- [Canceling unit components](#canceling-unit-components)
+
 Numbers are frequently displayed together with a (physical) unit forming a so-called _quantity_. Zero has built-in support for formatting quantities through two different philosophies.
 <!-- the `zi` module.  -->
 
@@ -457,12 +464,39 @@ Note that the configuration made through `set-num` also affects the numeral of a
 For supported languages, an automatic alt description is generated for accessibility. A manual description can be specified per unit/quantity through the `alt` parameter, e.g., `zi.m(alt: "meter")`. This is especially necessary for custom units that are not part of the SI system or recommended to be used in compliance with the SI system, e.g., `(zi.declare("yard", alt: "yard"))`.
 
 
-### Lower and upper case liter
+### Lower and Uppercase Liter
 
 By default, the symbol for liter is an uppercase L. In order to display a lowercase l, use the unit option `lowercase-liter`.
 ```typ
 #set-unit(lowercase-liter: true)
 ```
+
+### Canceling Unit Components
+
+Pass `cancel` to a unit or quantity to mark unit components as canceled. This only changes how the unit is displayed.
+
+```typ
+#quan(cancel: (0,))[4m/s]
+```
+
+Cancellation indices are zero-based: components in the numerator come first, followed by components in the denominator. In `"kg s m^2/m/s"`, for example, `kg` is index 0, `s` is 1, `m^2` is 2, the denominator `m` is 3, and the denominator `s` is 4.
+
+An integer in `cancel` cancels the entire component. To cancel only some instances of a powered component, pass an `(index, count)` pair. A partial cancellation strikes through the canceled part of the exponent and leaves the remaining power visible:
+
+```typ
+#set-unit(fraction:"fraction")
+
+#quan(cancel: (1, 0, 4, (2, 2)), "2kg s m^2/m/s")
+#quan(cancel: ((0, 1), (1, 1)), "0.1m^3/s^2")
+```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: light)" srcset="https://github.com/user-attachments/assets/d9367088-2207-4cb6-a43e-9bd030d808c7">
+    <source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/0b5e6d9c-e037-4946-a051-17018c56e21f">
+    <img alt="Declaring new units" src="https://github.com/user-attachments/assets/d9367088-2207-4cb6-a43e-9bd030d808c7">
+  </picture>
+</p>
+
 
 
 ---
